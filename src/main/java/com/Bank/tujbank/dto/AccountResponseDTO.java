@@ -10,5 +10,5 @@ public record AccountResponseDTO(
         String agency,
         BigDecimal balance,
         AccountType type,
-        String holderName     // ← 6º campo
+        String holderName  // TODO: trocar por List<String> quando conta conjunta for exposta
 ) {}

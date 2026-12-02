@@ -9,4 +9,14 @@ public record AccountRequestDTO (
 
         @NotNull(message = "O tipo de conta é obrigatório")
         AccountType type
-) {}
+) {
+        // Retorna uma nova instância com o customerId atualizado
+        public AccountRequestDTO withCustomerId(Long customerId) {
+                return new AccountRequestDTO(customerId, this.type);
+        }
+
+        // Retorna uma nova instância com o type atualizado
+        public AccountRequestDTO withType(AccountType type) {
+                return new AccountRequestDTO(this.customerId, type);
+        }
+}
