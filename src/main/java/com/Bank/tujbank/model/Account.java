@@ -15,6 +15,9 @@ public class Account {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private Long version;
+
     @Column(nullable = false, unique = true, length = 10)
     private String accountNumber;
 
@@ -25,7 +28,7 @@ public class Account {
     private BigDecimal balance = BigDecimal.ZERO; // Começa sempre com saldo zero
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private AccountType type;
 
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -79,11 +82,12 @@ public class Account {
         this.type = type;
     }
 
-    public void credit(BigDecimal value) {
-        this.balance = this.balance.add(value);
+    public Long getVersion() {
+        return version;
     }
 
-    public void debit(BigDecimal value) {
-        this.balance = this.balance.subtract(value);
+    public void setVersion(Long version) {
+        this.version = version;
     }
+
 }
