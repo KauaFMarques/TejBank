@@ -27,6 +27,9 @@ public class Account {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO; // Começa sempre com saldo zero
 
+    @Column(nullable = false, precision = 15, scale = 2)
+    private Boolean deleted = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private AccountType type;
@@ -88,6 +91,14 @@ public class Account {
 
     public void setVersion(Long version) {
         this.version = version;
+    }
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
     }
 
 }
