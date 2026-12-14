@@ -26,22 +26,26 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final AccountNumberGenerator accountNumberGenerator;
     private final AccountHolderRepository accountHolderRepository;
+    private final SecurityService securityService;
 
 
     public AccountService(CustomerRepository customerRepository,
                           AccountRepository accountRepository,
                           AccountNumberGenerator accountNumberGenerator,
-                          AccountHolderRepository accountHolderRepository) {
+                          AccountHolderRepository accountHolderRepository,
+                          SecurityService securityService) {
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
         this.accountNumberGenerator = accountNumberGenerator;
         this.accountHolderRepository = accountHolderRepository;
+        this.securityService = securityService;
     }
 
     @Transactional
     public AccountResponseDTO createAccount(AccountRequestDTO dto) {
-        Customer customer = customerRepository.findById(dto.customerId())
-                .orElseThrow(() -> new CustomerNotFoundException(dto.customerId()));
+        String userEmail = securityService.getAuthenticatedUserEmail();
+        Customer customer = customerRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new CustomerNotFoundException(userEmail));
 
         Account account = new Account();
         account.setAccountNumber(accountNumberGenerator.generate());
@@ -70,6 +74,7 @@ public class AccountService {
     }
 
     public List<AccountHolderResponseDTO> findHoldersByAccount(Long accountId) {
+        checkAccountOwnership(accountId); // <-- ADICIONADO
         return accountHolderRepository.findByAccountId(accountId)
                 .stream()
                 .map(h -> new AccountHolderResponseDTO(
@@ -83,6 +88,8 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public AccountResponseDTO findAccountById(Long accountId) {
+        checkAccountOwnership(accountId); // <-- ADICIONADO
+
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
 
@@ -93,5 +100,13 @@ public class AccountService {
                         "Conta sem titular primário: " + accountId));
 
         return toDto(account, primary);
+    }
+
+    // Crie esse metodo privado no AccountService:
+    private void checkAccountOwnership(Long accountId) {
+        String userEmail = securityService.getAuthenticatedUserEmail();
+        if (!accountRepository.existsByAccountIdAndCustomerEmail(accountId, userEmail)) {
+            throw new org.springframework.security.access.AccessDeniedException("Acesso negado: Você não é titular desta conta.");
+        }
     }
 }

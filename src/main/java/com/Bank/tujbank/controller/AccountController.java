@@ -5,13 +5,16 @@ import com.Bank.tujbank.model.IdempotencyRecord;
 import com.Bank.tujbank.service.AccountService;
 import com.Bank.tujbank.service.IdempotencyService;
 import com.Bank.tujbank.service.LedgerService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.ObjectMapper;
 
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,7 +39,7 @@ public class AccountController {
     }
 
     @PostMapping
-    public AccountResponseDTO create(@RequestBody AccountRequestDTO dto) {
+    public AccountResponseDTO create(@Valid @RequestBody AccountRequestDTO dto) {
         return accountService.createAccount(dto);
     }
 
@@ -52,14 +55,14 @@ public class AccountController {
 
     @PostMapping("/{accountId}/deposits")
     public TransactionResponseDTO deposit(@PathVariable Long accountId,
-                                          @RequestBody DepositRequestDTO dto) {
+                                          @Valid @RequestBody DepositRequestDTO dto) {
         return TransactionResponseDTO.from(
                 ledgerService.deposit(accountId, dto.amount(), dto.description()));
     }
 
     @PostMapping("/{accountId}/withdrawals")
     public TransactionResponseDTO withdraw(@PathVariable Long accountId,
-                                           @RequestBody WithdrawRequestDTO dto) {
+                                           @Valid @RequestBody WithdrawRequestDTO dto) {
         return TransactionResponseDTO.from(
                 ledgerService.withdraw(accountId, dto.amount(), dto.description()));
     }
@@ -67,7 +70,7 @@ public class AccountController {
     @PostMapping("/transfers")
     public TransactionResponseDTO transfer(
             @RequestHeader("Idempotency-Key") String idempotencyKey,
-            @RequestBody TransferRequestDTO dto) {
+            @Valid @RequestBody TransferRequestDTO dto) {
 
         // 1. Gera um hash do corpo da requisição para detectar reuso indevido da key
         String requestHash = idempotencyService.hashRequest(
@@ -110,9 +113,16 @@ public class AccountController {
     @GetMapping("/{accountId}/statement")
     public Page<StatementResponseDTO> getStatement(
             @PathVariable Long accountId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant dataInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant dataFim,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
+
+        if (size > 100) {
+            throw new IllegalArgumentException("O tamanho da página não pode exceder 100.");
+        }
+
         Pageable pageable = PageRequest.of(page, size);
-        return ledgerService.getStatement(accountId, pageable);
+        return ledgerService.getStatement(accountId, dataInicio, dataFim, pageable);
     }
 }

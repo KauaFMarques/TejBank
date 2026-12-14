@@ -2,12 +2,13 @@ package com.Bank.tujbank.model;
 
 import com.Bank.tujbank.enums.TransactionType;
 import jakarta.persistence.*;
-import org.hibernate.resource.transaction.spi.TransactionStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import com.Bank.tujbank.enums.TransactionStatus;
+
 
 @Entity
 @Table(name = "transactions")
@@ -31,7 +32,7 @@ public class Transaction {
     private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50) // <-- ADICIONE O length AQUI
     private TransactionStatus status;
 
     // REMOVIDO O @Id DUPLICADO E TIPO CORRIGIDO PARA LONG
@@ -51,6 +52,7 @@ public class Transaction {
     public void setAmount(BigDecimal amount) { this.amount = amount; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
 
     // REMOVIDO O @PrePersist DAQUI
     public Instant getCreatedAt() { return createdAt; }

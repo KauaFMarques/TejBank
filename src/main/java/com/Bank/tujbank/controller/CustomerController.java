@@ -56,32 +56,6 @@ public class CustomerController {
         return ResponseEntity.noContent().build();
     }
 
-    @RestController
-    @RequestMapping("/api/auth")
-    public class AuthController {
-
-        private final AuthenticationManager authenticationManager;
-        private final UserDetailsService userDetailsService;
-        private final JwtService jwtService;
-
-        public AuthController(AuthenticationManager authenticationManager,
-                              UserDetailsService userDetailsService,
-                              JwtService jwtService) {
-            this.authenticationManager = authenticationManager;
-            this.userDetailsService = userDetailsService;
-            this.jwtService = jwtService;
-        }
-
-        @PostMapping("/login")
-        public Map<String, String> login(@RequestBody AuthRequestDTO dto) {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(dto.email(), dto.password()));
-            UserDetails user = userDetailsService.loadUserByUsername(dto.email());
-            String token = jwtService.generateToken(user);
-            return Map.of("token", token);
-        }
-    }
-
 }
 
 
