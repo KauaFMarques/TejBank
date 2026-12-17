@@ -1,6 +1,7 @@
 package com.Bank.tujbank.service;
 
 import com.Bank.tujbank.dto.StatementResponseDTO;
+import com.Bank.tujbank.enums.AccountStatus;
 import com.Bank.tujbank.enums.EntryType;
 import com.Bank.tujbank.enums.TransactionStatus;
 import com.Bank.tujbank.enums.TransactionType;
@@ -83,6 +84,10 @@ public class LedgerService {
         validateAmount(amount);
         Account account = loadAccount(accountId);
 
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalArgumentException("Operação não permitida para conta com status " + account.getStatus());
+        }
+
         Transaction tx = new Transaction();
         tx.setType(TransactionType.DEPOSIT);
         tx.setStatus(TransactionStatus.COMPLETED); // <-- ADICIONADO
@@ -106,6 +111,9 @@ public class LedgerService {
         checkAccountOwnership(accountId);
         validateAmount(amount);
         Account account = loadAccount(accountId);
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalArgumentException("Operação não permitida para conta com status " + account.getStatus());
+        }
         if (account.getBalance().compareTo(amount) < 0)
             throw new InsuficienceBalanceException(account.getId(), account.getBalance(), amount);
 
@@ -131,11 +139,18 @@ public class LedgerService {
     public Transaction transfer(Long fromId, Long toId, BigDecimal amount, String description) {
         checkAccountOwnership(fromId);
         validateAmount(amount);
+
         if (fromId.equals(toId)) throw new SameAccountTransferException();
+
         Account from = loadAccount(fromId);
         Account to = loadAccount(toId);
+
         if (from.getBalance().compareTo(amount) < 0)
             throw new InsuficienceBalanceException(from.getId(), from.getBalance(), amount);
+
+        if (from.getStatus() != AccountStatus.ACTIVE || to.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalArgumentException("Transferências só são permitidas entre contas ACTIVE.");
+        }
 
         Transaction tx = new Transaction();
         tx.setType(TransactionType.TRANSFER);

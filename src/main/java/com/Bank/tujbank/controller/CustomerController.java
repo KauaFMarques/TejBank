@@ -2,6 +2,7 @@ package com.Bank.tujbank.controller;
 
 import com.Bank.tujbank.dto.CustomerRequestDTO;
 import com.Bank.tujbank.dto.CustomerResponseDTO;
+import com.Bank.tujbank.dto.CustomerStatusRequestDTO;
 import com.Bank.tujbank.enums.AuthRequestDTO;
 import com.Bank.tujbank.model.Customer;
 import com.Bank.tujbank.service.CustomerService;
@@ -54,6 +55,11 @@ public class CustomerController {
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
         customerService.deleteCustomer(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public Customer updateStatus(@PathVariable Long id, @RequestBody CustomerStatusRequestDTO dto) {
+        return customerService.updateStatus(id, dto.status());
     }
 
 }

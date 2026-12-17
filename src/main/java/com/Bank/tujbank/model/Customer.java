@@ -2,12 +2,8 @@ package com.Bank.tujbank.model;
 
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.Bank.tujbank.enums.CustomerStatus;
+import jakarta.persistence.*;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
@@ -36,16 +32,9 @@ public class Customer {
     @Column(nullable = false)
     private LocalDateTime dataCreation = LocalDateTime.now();
 
-    @Column(nullable = false)
-    private boolean deleted = false;
-
-    public boolean isDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private CustomerStatus status = CustomerStatus.ACTIVE;
 
     public LocalDateTime getDeletedAt() {
         return deletedAt;
@@ -104,5 +93,13 @@ public class Customer {
 
     public void setDataCreation(LocalDateTime dataCreation) {
         this.dataCreation = dataCreation;
+    }
+
+    public CustomerStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CustomerStatus status) {
+        this.status = status;
     }
 }

@@ -2,6 +2,7 @@ package com.Bank.tujbank.service;
 
 import com.Bank.tujbank.dto.CustomerRequestDTO;
 import com.Bank.tujbank.dto.CustomerResponseDTO;
+import com.Bank.tujbank.enums.CustomerStatus;
 import com.Bank.tujbank.exception.CpfRegistratedException;
 import com.Bank.tujbank.exception.CustomerNotFoundException;
 import com.Bank.tujbank.exception.EmailRegistratedException;
@@ -80,5 +81,24 @@ public class CustomerService {
                 .orElseThrow(() -> new CustomerNotFoundException(id));
         customer.setDeletedAt(java.time.LocalDateTime.now());
         customerRepository.delete(customer);
+    }
+
+    @Transactional
+    public Customer updateStatus(Long id, CustomerStatus newStatus) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new CustomerNotFoundException(id));
+
+        CustomerStatus current = customer.getStatus();
+
+        if (current == CustomerStatus.CLOSED && newStatus != CustomerStatus.CLOSED) {
+            throw new IllegalArgumentException("Cliente CLOSED não pode voltar para outro status.");
+        }
+        if (newStatus == CustomerStatus.CLOSED && current == CustomerStatus.ACTIVE) {
+            // Regra opcional: verifique se o cliente tem contas ACTIVE
+            // Se quiser, consulte accountRepository e bloqueie
+        }
+
+        customer.setStatus(newStatus);
+        return customerRepository.save(customer);
     }
 }
