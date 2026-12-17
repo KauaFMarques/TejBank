@@ -1,5 +1,6 @@
 package com.Bank.tujbank.model;
 
+import com.Bank.tujbank.enums.AccountStatus;
 import com.Bank.tujbank.enums.AccountType;
 import jakarta.persistence.*;
 
@@ -27,8 +28,8 @@ public class Account {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO; // Começa sempre com saldo zero
 
-    @Column(nullable = false, precision = 15, scale = 2)
-    private Boolean deleted = false;
+    @Enumerated(EnumType.STRING)
+    private AccountStatus status = AccountStatus.ACTIVE;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
@@ -93,12 +94,11 @@ public class Account {
         this.version = version;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
+    public AccountStatus getStatus() {
+        return status;
     }
 
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
+    public void setStatus(AccountStatus status) {
+        this.status = status;
     }
-
 }

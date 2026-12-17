@@ -1,6 +1,7 @@
 package com.Bank.tujbank.controller;
 
 import com.Bank.tujbank.dto.*;
+import com.Bank.tujbank.enums.AccountStatus;
 import com.Bank.tujbank.model.IdempotencyRecord;
 import com.Bank.tujbank.service.AccountService;
 import com.Bank.tujbank.service.IdempotencyService;
@@ -124,5 +125,11 @@ public class AccountController {
 
         Pageable pageable = PageRequest.of(page, size);
         return ledgerService.getStatement(accountId, dataInicio, dataFim, pageable);
+    }
+
+    @PatchMapping("/{accountId}/status")
+    public AccountResponseDTO updateStatus(@PathVariable Long accountId,
+                                           @Valid @RequestBody AccountStatusRequestDTO dto) {
+        return accountService.updateStatus(accountId, dto.status());
     }
 }

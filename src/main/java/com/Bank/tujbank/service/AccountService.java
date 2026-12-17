@@ -4,6 +4,7 @@ package com.Bank.tujbank.service;
 import com.Bank.tujbank.dto.AccountHolderResponseDTO;
 import com.Bank.tujbank.dto.AccountRequestDTO;
 import com.Bank.tujbank.dto.AccountResponseDTO;
+import com.Bank.tujbank.enums.AccountStatus;
 import com.Bank.tujbank.enums.HolderType;
 import com.Bank.tujbank.enums.MandateType;
 import com.Bank.tujbank.exception.AccountNotFoundException;
@@ -17,6 +18,7 @@ import com.Bank.tujbank.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -108,5 +110,34 @@ public class AccountService {
         if (!accountRepository.existsByAccountIdAndCustomerEmail(accountId, userEmail)) {
             throw new org.springframework.security.access.AccessDeniedException("Acesso negado: Você não é titular desta conta.");
         }
+    }
+
+    @Transactional
+    public AccountResponseDTO updateStatus(Long accountId, AccountStatus newStatus) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException(accountId));
+
+        AccountStatus current = account.getStatus();
+
+        // Regras de transição
+        if (current == AccountStatus.CLOSED && newStatus != AccountStatus.CLOSED) {
+            throw new IllegalArgumentException("Conta CLOSED não pode voltar para outro status.");
+        }
+        if (newStatus == AccountStatus.CLOSED && account.getBalance().compareTo(BigDecimal.ZERO) > 0) {
+            throw new IllegalArgumentException("Conta com saldo positivo não pode ser encerrada.");
+        }
+        if (newStatus == AccountStatus.BLOCKED && current == AccountStatus.CLOSED) {
+            throw new IllegalArgumentException("Conta CLOSED não pode ser bloqueada.");
+        }
+
+        account.setStatus(newStatus);
+        accountRepository.save(account);
+
+        // Retornar DTO (reutilize o toDto)
+        AccountHolder primary = account.getHolders().stream()
+                .filter(h -> h.getHolderType() == HolderType.PRIMARY)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Conta sem titular primário: " + accountId));
+        return toDto(account, primary);
     }
 }
