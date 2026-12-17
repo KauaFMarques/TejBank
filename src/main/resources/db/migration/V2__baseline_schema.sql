@@ -1,0 +1,2 @@
+-- V2: colunas status já existem em accounts e customers.
+-- Migração mantida para registrar a evolução do schema.
