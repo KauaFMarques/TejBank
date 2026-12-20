@@ -9,8 +9,6 @@ import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "customers")
-@SQLDelete(sql = "UPDATE customers SET deleted = true WHERE id = ?")
-@SQLRestriction("deleted = false")
 public class Customer {
 
     @Id
